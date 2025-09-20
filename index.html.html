@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>한전 재고 관리 시스템</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f8f9fa; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: center; }
+    th { background: #007bff; color: white; }
+    .status { font-weight: bold; padding: 5px 10px; border-radius: 5px; }
+    .normal { color: white; background: green; }
+    .warning { color: white; background: red; }
+  </style>
+</head>
+<body>
+  <h1>한전 재고 관리 시스템</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>부서</th>
+        <th>총 재고</th>
+        <th>입고</th>
+        <th>출고</th>
+        <th>출고 헬멧 상태</th>
+      </tr>
+    </thead>
+    <tbody id="inventoryTable"></tbody>
+  </table>
+
+  <script>
+    const departments = {
+      "처장실": 1,
+      "계통": 20,
+      "송전": 41,
+      "변전": 25,
+      "전자": 15,
+      "토건": 18,
+      "안전팀": 4,
+      "HVDC 신사업팀": 8
+    };
+
+    function getRandomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateStatus(outCount) {
+      let statusList = [];
+      for (let i = 1; i <= outCount; i++) {
+        let temp = (Math.random() * (2) + 36).toFixed(1); // 정상 범위 기본값
+        let state = "정상";
+        let className = "normal";
+
+        // 20% 확률로 비정상
+        if (Math.random() < 0.2) {
+          const issueType = getRandomInt(1, 3);
+          if (issueType === 1) {
+            temp = (Math.random() * 2 + 38).toFixed(1); // 고열
+            state = "고열";
+          } else if (issueType === 2) {
+            temp = (Math.random() * 3 + 32).toFixed(1); // 저체온
+            state = "저체온";
+          } else {
+            temp = "N/A";
+            state = "미착용";
+          }
+          className = "warning";
+        }
+
+        statusList.push(
+          `<div class="status ${className}">헬멧 ${i} : ${temp}°C (${state})</div>`
+        );
+      }
+      return statusList.join("<br>");
+    }
+
+    function renderTable() {
+      const tableBody = document.getElementById("inventoryTable");
+      tableBody.innerHTML = "";
+
+      Object.entries(departments).forEach(([dept, total]) => {
+        let outCount = getRandomInt(0, total); // 출고
+        let inCount = total - outCount; // 입고
+        let status = outCount > 0 ? generateStatus(outCount) : "출고 없음";
+
+        const row = `
+          <tr>
+            <td>${dept}</td>
+            <td>${total}</td>
+            <td>${inCount}</td>
+            <td>${outCount}</td>
+            <td>${status}</td>
+          </tr>
+        `;
+        tableBody.innerHTML += row;
+      });
+    }
+
+    renderTable();
+    setInterval(renderTable, 5000); // 5초마다 갱신
+  </script>
+</body>
+</html>
+
+
